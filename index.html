@@ -113,6 +113,24 @@ tr:nth-child(even) td{background:#f8fafc}
 
 <main class="wrap">
 
+<div class="card" id="sync-progress" style="margin-top:6px;border:2px solid #c7d2fe">
+  <h3 style="margin-top:0">🔄 Sync Your Progress Between Devices</h3>
+  <p>This is a static GitHub Pages site with no database, so quiz answers and completed units are saved <b>only in this browser on this device</b> (localStorage). iPad, laptop and phone do not share them automatically — refreshing another device will not pull progress from this one. Use one of these methods:</p>
+  <p><b>Method 1 — Export / Import code (no account needed).</b> On device A, click Export and copy the code. On device B, paste it into Import and click Import &amp; Merge. Progress is <b>merged</b> (nothing is deleted).</p>
+  <textarea id="exportCode" readonly rows="3" placeholder="Your export code will appear here…" style="width:100%;padding:11px;border:2px solid var(--line);border-radius:12px;font-family:monospace;font-size:12px"></textarea>
+  <div style="margin:8px 0 14px"><button class="chip" onclick="exportProgress()">⬆ Export &amp; Copy My Progress</button></div>
+  <textarea id="importCode" rows="3" placeholder="Paste an export code from your other device here…" style="width:100%;padding:11px;border:2px solid var(--line);border-radius:12px;font-family:monospace;font-size:12px"></textarea>
+  <div style="margin:8px 0 14px"><button class="chip" onclick="importProgressFromBox()">⬇ Import &amp; Merge</button></div>
+  <p><b>Method 2 — Automatic sync via a private GitHub Gist (hands-free after one-time setup).</b> Create a GitHub classic personal access token with <b>only the “gist” scope</b> (github.com → Settings → Developer settings → Personal access tokens → Tokens (classic)), then enter your username and token below <b>on each device</b>. Progress is stored in a private Gist under your account and merged automatically on every load and on every Sync Now.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+    <input id="ghUser" value="oktata114-alt" placeholder="GitHub username" style="padding:11px;border:2px solid var(--line);border-radius:12px;min-width:180px">
+    <input id="ghToken" type="password" placeholder="GitHub token (gist scope, kept only in this browser)" style="padding:11px;border:2px solid var(--line);border-radius:12px;flex:1;min-width:240px">
+    <button class="chip" onclick="ghSync(true)">🔄 Save Token &amp; Sync Now</button>
+  </div>
+  <p id="syncStatus" style="font-weight:700;color:var(--indigo)"></p>
+  <small style="color:var(--muted)">Security: the token is stored only in this browser's localStorage and sent only to api.github.com. Use a token with the gist scope only, and never paste your token into a chat.</small>
+</div>
+
 <h2 class="section" id="grammar">📘 1. Grammar Material — 20 Units</h2>
 <p class="sub">Click a unit title to open it. Each unit has a <b>formula</b>, the original example sentences, and a <b>mini quiz</b> with instant feedback. Work in order, or jump straight to the topic you need.</p>
 
