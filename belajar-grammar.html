@@ -443,6 +443,8 @@ function toggleDone(n){doneUnits.has(n)?doneUnits.delete(n):doneUnits.add(n);sav
 function renderTables(){
   document.getElementById("prefixBody").innerHTML=prefixes.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join("");
   document.getElementById("suffixBody").innerHTML=suffixes.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join("");
+  const fb=document.getElementById("foreignBody"); if(fb)fb.innerHTML=foreignWords.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td></tr>`).join("");
+  const pb=document.getElementById("pronBody"); if(pb)pb.innerHTML=pronWords.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td><i>${p[2]}</i></td></tr>`).join("");
 }
 function renderFlash(){
   document.getElementById("flashGrid").innerHTML=flashes.map(f=>`<div class="flash" onclick="this.classList.toggle('flipped')"><div class="flashinner"><div class="face front">${f[0]}<small>click to flip ↻</small></div><div class="face back">${f[1]}<small>${f[2]}</small></div></div></div>`).join("");
