@@ -372,9 +372,93 @@ document.querySelectorAll("#practiceFilters .chip").forEach(b=>b.addEventListene
   document.querySelectorAll("#practiceFilters .chip").forEach(x=>x.classList.remove("active"));
   b.classList.add("active"); curCat=b.dataset.cat; renderPractice();
 }));
+/* ===== Progress sync between devices ===== */
+function setSyncStatus(msg){const el=document.getElementById("syncStatus"); if(el)el.textContent=msg;}
+function getProgressData(){return {app:"Grammar1",v:1,answered:[...answered],score:score,done:[...doneUnits],updatedAt:new Date().toISOString()};}
+function applyProgressData(p){
+  (p.answered||[]).forEach(id=>answered.add(id));
+  (p.done||[]).forEach(n=>doneUnits.add(Number(n)));
+  const ps=parseInt(p.score||0); if(ps>score)score=ps;
+  save(); updateScore(); updateProgress(); renderUnits(); renderPractice(); renderDiag();
+  const el=document.querySelector('.unit'); if(el)el.classList.add('open');
+}
+function exportProgress(){
+  const code="GRAMMAR1-"+btoa(unescape(encodeURIComponent(JSON.stringify(getProgressData()))));
+  const box=document.getElementById("exportCode"); box.value=code; box.focus(); box.select();
+  let msg="Exported: "+answered.size+" answered, "+doneUnits.size+"/20 units completed, score "+score+". Code copied/selected — paste it into Import on your other device.";
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).catch(function(){box.select();});}
+  setSyncStatus(msg);
+}
+function importProgressFromBox(){
+  const raw=(document.getElementById("importCode").value||"").trim().replace(/^GRAMMAR1-/,"").replace(/\s/g,"");
+  if(!raw){setSyncStatus("Import failed: paste an export code first.");return;}
+  try{
+    const p=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(!p||(!Array.isArray(p.answered)&&!Array.isArray(p.done)))throw new Error("bad format");
+    applyProgressData(p);
+    setSyncStatus("Imported and merged: "+answered.size+" answered, "+doneUnits.size+"/20 units completed, score "+score+". Refreshing other devices is not needed — this device is now up to date.");
+  }catch(e){setSyncStatus("Import failed: invalid code. Copy the full code from Export on the other device and try again.");}
+}
+async function ghSync(manual){
+  const userEl=document.getElementById("ghUser"), tokEl=document.getElementById("ghToken");
+  const user=(userEl.value||"").trim(), token=(tokEl.value||"").trim();
+  if(!user||!token){setSyncStatus("GitHub sync: enter your GitHub username and a token with the gist scope first.");return;}
+  try{localStorage.setItem("gm2-gh-user",user);localStorage.setItem("gm2-gh-token",token);}catch(e){}
+  const headers={Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
+  try{
+    setSyncStatus("GitHub sync: contacting api.github.com…");
+    let gistId=null; try{gistId=localStorage.getItem("gm2-gist-id");}catch(e){}
+    let remote=null, gistData=null;
+    if(gistId){
+      const gr=await fetch("https://api.github.com/gists/"+gistId,{headers:headers});
+      if(gr.ok){gistData=await gr.json(); try{remote=JSON.parse(gistData.files["grammar-progress.json"].content);}catch(e){}}
+    }
+    if(!remote){
+      const lr=await fetch("https://api.github.com/user/gists?per_page=100",{headers:headers});
+      if(!lr.ok)throw new Error("list gists failed (HTTP "+lr.status+") — check the token's gist scope");
+      const list=await lr.json();
+      const found=(Array.isArray(list)?list:[]).find(function(g){return g.description==="Grammar1 progress sync";});
+      if(found){
+        gistId=found.id;
+        const gr2=await fetch("https://api.github.com/gists/"+gistId,{headers:headers});
+        if(gr2.ok){gistData=await gr2.json(); try{remote=JSON.parse(gistData.files["grammar-progress.json"].content);}catch(e){}}
+      }
+    }
+    if(!remote){
+      const cr=await fetch("https://api.github.com/gists",{method:"POST",headers:headers,body:JSON.stringify({description:"Grammar1 progress sync",public:false,files:{"grammar-progress.json":{content:JSON.stringify(getProgressData())}}})});
+      const created=await cr.json();
+      if(!created.id)throw new Error(created.message||"could not create the sync Gist");
+      try{localStorage.setItem("gm2-gist-id",created.id);}catch(e){}
+      setSyncStatus("GitHub sync: private sync Gist created and this device's progress uploaded. Set up the same token on your other device — it will find this Gist automatically.");
+      return;
+    }
+    const merged=getProgressData();
+    merged.answered=[...new Set([...(remote.answered||[]),...merged.answered])];
+    merged.done=[...new Set([...(remote.done||[]),...merged.done])];
+    merged.score=Math.max(merged.score,parseInt(remote.score||0));
+    merged.updatedAt=new Date().toISOString();
+    applyProgressData(merged);
+    const pr=await fetch("https://api.github.com/gists/"+gistId,{method:"PATCH",headers:headers,body:JSON.stringify({files:{"grammar-progress.json":{content:JSON.stringify(merged)}}})});
+    if(!pr.ok)throw new Error("Gist update failed (HTTP "+pr.status+")");
+    try{localStorage.setItem("gm2-gist-id",gistId);}catch(e){}
+    setSyncStatus("GitHub sync complete at "+merged.updatedAt+". Progress merged from all devices using this token: "+answered.size+" answered, "+doneUnits.size+"/20 units, score "+score+".");
+  }catch(e){
+    setSyncStatus("GitHub sync failed: "+e.message+" — check username/token (gist scope) and your connection.");
+  }
+}
+function initSyncUI(){
+  try{
+    const u=document.getElementById("ghUser"), t=document.getElementById("ghToken");
+    const su=localStorage.getItem("gm2-gh-user"), st=localStorage.getItem("gm2-gh-token");
+    if(u&&su)u.value=su; if(t&&st)t.value=st;
+    if(u&&t&&u.value&&t.value)ghSync(false);
+  }catch(e){}
+}
+
 renderUnits(); renderTables(); renderFlash(); renderPractice(); renderDiag();
 updateScore(); updateProgress();
 document.querySelector('.unit')?.classList.add('open');
+initSyncUI();
 </script>
 <!-- Auto-sync enabled: master file belajar-grammar.html is watched by watch-sync.ps1 and pushed to Grammar1 (GitHub Pages) on every change. -->
 </body>
