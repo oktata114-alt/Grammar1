@@ -311,7 +311,7 @@ function checkOpt(btn,qid,correct){
   if(!ok)btn.classList.add("wrong");
   if(ok)score++;
   if(exp)exp.classList.add("show");
-  save();updateScore();updateDiagScore();
+  save();updateScore();updateDiagScore();scheduleGhSync();
 }
 function optsHTML(q,prefix,i){return q.o.map((o,idx)=>`<button class="opt" data-idx="${idx}" onclick="checkOpt(this,'${prefix}${i}',${q.a})">${String.fromCharCode(65+idx)}. ${o}</button>`).join("")}
 function renderUnits(){
