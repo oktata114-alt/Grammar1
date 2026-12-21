@@ -399,6 +399,12 @@ function importProgressFromBox(){
     setSyncStatus("Imported and merged: "+answered.size+" answered, "+doneUnits.size+"/20 units completed, score "+score+". Refreshing other devices is not needed — this device is now up to date.");
   }catch(e){setSyncStatus("Import failed: invalid code. Copy the full code from Export on the other device and try again.");}
 }
+let ghSyncTimer=null;
+function scheduleGhSync(){
+  try{if(!localStorage.getItem("gm2-gh-token"))return;}catch(e){return;}
+  if(ghSyncTimer)clearTimeout(ghSyncTimer);
+  ghSyncTimer=setTimeout(function(){ghSync(false);},1500);
+}
 async function ghSync(manual){
   const userEl=document.getElementById("ghUser"), tokEl=document.getElementById("ghToken");
   const user=(userEl.value||"").trim(), token=(tokEl.value||"").trim();
