@@ -582,7 +582,22 @@ function initSyncUI(){
   }catch(e){}
 }
 
-renderUnits(); renderTables(); renderFlash(); renderPractice(); renderDiag();
+let curFullCat="all";
+function renderFull(){
+  const c=document.getElementById("fullContainer"); if(!c)return;
+  const list=fullBook.map((q,i)=>({...q,i})).filter(q=>curFullCat==="all"||q.cat===curFullCat);
+  c.innerHTML=list.length?list.map(q=>{
+    const badge=`<span style="background:#eef2ff;color:#4338ca;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;margin-right:6px">${q.cat}</span>`;
+    if(q.o)return `<div class="q"><p>${badge}${q.s}</p><div class="opts">${optsHTML(q,'f'+q.i+'-')}</div><div class="explain">💡 ${q.e||""}</div></div>`;
+    return `<div class="q"><p>${badge}<b>${q.title||"Exercise"}</b></p><div class="fulltext" style="background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px">${q.s}</div><textarea rows="3" placeholder="Write your answers here first, then check the key below…" style="width:100%;padding:11px;border:2px solid var(--line);border-radius:12px;margin-top:9px;font-family:inherit"></textarea><details style="margin-top:8px"><summary style="font-weight:800;cursor:pointer;color:var(--indigo)">Show answer key</summary><div class="fulltext" style="background:#dcfce7;border-radius:12px;padding:12px;margin-top:8px">${q.a}</div></details></div>`;
+  }).join(""):"<p>No sections in this category yet.</p>";
+}
+document.querySelectorAll("#fullFilters .chip").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#fullFilters .chip").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); curFullCat=b.dataset.fcat; renderFull();
+}));
+
+renderUnits(); renderTables(); renderFlash(); renderPractice(); renderDiag(); renderFull();
 updateScore(); updateProgress();
 document.querySelector('.unit')?.classList.add('open');
 initSyncUI();
