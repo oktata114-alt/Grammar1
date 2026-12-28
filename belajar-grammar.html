@@ -568,6 +568,46 @@ function checkOpt(btn,qid,correct){
   save();updateScore();updateDiagScore();scheduleGhSync();
 }
 function optsHTML(q,prefix,i){return q.o.map((o,idx)=>`<button class="opt" data-idx="${idx}" onclick="checkOpt(this,'${prefix}${i}',${q.a})">${String.fromCharCode(65+idx)}. ${o}</button>`).join("")}
+let doneViu=new Set();
+try{doneViu=new Set(JSON.parse(localStorage.getItem("gm-viu-done")||"[]"))}catch(e){}
+function saveViu(){try{localStorage.setItem("gm-viu-done",JSON.stringify([...doneViu]))}catch(e){}}
+function updateViuProgress(){const el=document.getElementById("viuDoneStat"); if(el)el.textContent=doneViu.size+" / 60 units completed";}
+function viuPart(n){if(n<=9)return "People"; if(n<=13)return "At home"; if(n<=17)return "School and workplace"; if(n<=26)return "Leisure"; if(n<=33)return "The world"; if(n<=37)return "Social issues"; if(n<=49)return "Everyday verbs"; return "Words and grammar";}
+function renderViu(){
+  const c=document.getElementById("viuContainer"); if(!c)return;
+  const q=(document.getElementById("searchViu")?.value||"").toLowerCase();
+  let html="", lastPart="";
+  viuUnits.forEach(u=>{
+    const hay=(u.n+" "+u.t+" "+u.w+" "+(u.p||"")+" "+(u.m||"")).toLowerCase();
+    if(q && !hay.includes(q))return;
+    const part=viuPart(u.n);
+    if(part!==lastPart){html+=`<h3 style="margin-top:26px">${part} (Units ${u.n===1?1:part==="At home"?10:part==="School and workplace"?14:part==="Leisure"?18:part==="The world"?27:part==="Social issues"?34:part==="Everyday verbs"?38:50}–${part==="People"?9:part==="At home"?13:part==="School and workplace"?17:part==="Leisure"?26:part==="The world"?33:part==="Social issues"?37:part==="Everyday verbs"?49:60})</h3>`; lastPart=part;}
+    const done=doneViu.has(u.n);
+    html+=`<div class="unit viu-unit ${done?'done':''}" data-vn="${u.n}">
+      <button class="unit-head" onclick="this.parentElement.classList.toggle('open')">
+        <span class="unit-num">${done?'✓':u.n}</span>
+        <span><h3>${u.t}</h3><small>Vocabulary in Use Unit ${u.n} · ${part}</small></span><span class="chev">▾</span>
+      </button>
+      <div class="unit-body">
+        <div class="formula teal"><b>Key words &amp; phrases:</b> ${u.w}</div>
+        ${u.p?`<p><b>Patterns &amp; examples:</b> ${u.p}</p>`:""}
+        ${u.m?`<div class="note" style="margin:10px 0"><b>Common mistakes / Tip:</b> ${u.m}</div>`:""}
+        <button class="donebtn ${done?'on':''}" onclick="toggleViuDone(${u.n})">${done?'✓ Completed':'○ Mark as Done'}</button>
+        ${u.q&&u.q.length?`<div class="quizbox"><h4>✍️ Mini Quiz — Unit ${u.n} ${u.t}</h4>${u.q.map((qq,qi)=>`<div class="q"><p>${qi+1}. ${qq.s}</p><div class="opts">${optsHTML(qq,'v'+u.n+'-',qi)}</div><div class="explain">💡 ${qq.e}</div></div>`).join("")}</div>`:""}
+      </div></div>`;
+  });
+  c.innerHTML=html||"<p class=\"sub\">No units match your search.</p>";
+}
+function toggleViuDone(n){doneViu.has(n)?doneViu.delete(n):doneViu.add(n);saveViu();updateViuProgress();renderViu();const el=document.querySelector(`.viu-unit[data-vn="${n}"]`);if(el)el.classList.add("open");scheduleGhSyncViaViu();}
+function scheduleGhSyncViaViu(){ /* viu progress is separate; gist sync covers grammar progress only */ }
+function renderIrr(){
+  const a=document.getElementById("irrA"),b=document.getElementById("irrB"),cc=document.getElementById("irrC");
+  if(a)a.innerHTML=irrA.join("<br>");
+  if(b)b.innerHTML=irrB.join("<br>");
+  if(cc)cc.innerHTML=irrC.join("<br>");
+}
+document.getElementById("searchViu")?.addEventListener("input",renderViu);
+
 function renderUnits(){
   const c=document.getElementById("unitsContainer"); const q=(document.getElementById("searchUnit").value||"").toLowerCase(); let shown=0;
   c.innerHTML=units.map(u=>{
