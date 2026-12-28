@@ -234,6 +234,55 @@ tr:nth-child(even) td{background:#f8fafc}
 </div>
 <div class="card" style="padding:6px 20px"><div id="fullContainer"></div></div>
 
+<h2 class="section" id="vocab-in-use">📗 7. English Vocabulary in Use Elementary — New Book Extracted (60 Units)</h2>
+<p class="sub">Extracted from <b>English Vocabulary in Use Elementary (Cambridge, 3rd edition)</b> — A1–A2, about 1,250 new words and phrases in 60 units, organised by everyday topics. Each unit below gives the key words and phrases, useful patterns, common mistakes/tips from the book, and interactive practice based on the book's exercises and answer key. Units can be done in any order; doing topic blocks (People → At home → Leisure…) is recommended. A dictionary and a vocabulary notebook are recommended while you study.</p>
+<div class="toolbar">
+  <input type="search" id="searchViu" placeholder="🔍 Search words in this book… e.g. homework, cousin, phrasal, permission">
+  <span id="viuDoneStat" style="font-weight:800;color:var(--muted)">0 / 60 units completed</span>
+  <button class="chip" onclick="document.querySelectorAll('.viu-unit').forEach(u=>u.classList.add('open'))">Open All</button>
+  <button class="chip" onclick="document.querySelectorAll('.viu-unit').forEach(u=>u.classList.remove('open'))">Close All</button>
+</div>
+<div id="viuContainer"></div>
+
+<h3 style="margin-top:30px">Phonemic Symbols (from the book, p.158)</h3>
+<p class="sub">ˈ = primary stress on the next syllable · ˌ = secondary stress. Use these with the pronunciations given throughout the units.</p>
+<div class="tablewrap"><table><thead><tr><th>Vowel sounds</th><th>Examples</th><th>Consonant sounds</th><th>Examples</th></tr></thead><tbody>
+<tr><td>/iː/</td><td>sleep, me</td><td>/p/ /b/</td><td>put · book</td></tr>
+<tr><td>/ɪ/</td><td>pin, dinner</td><td>/t/ /d/</td><td>take · dog</td></tr>
+<tr><td>/e/</td><td>red, head, said</td><td>/k/ /g/</td><td>car, kick · go, guitar</td></tr>
+<tr><td>/æ/</td><td>cat, black</td><td>/tʃ/ /dʒ/</td><td>catch, church · age, lounge</td></tr>
+<tr><td>/ɑː/</td><td>part, heart, laugh</td><td>/f/ /v/</td><td>for, cough, photograph · love, vehicle</td></tr>
+<tr><td>/ɒ/</td><td>got, watch, sock</td><td>/θ/ /ð/</td><td>thick, path · this, mother</td></tr>
+<tr><td>/ɔː/</td><td>sort, thought, walk</td><td>/s/ /z/</td><td>since, rice · zoo, houses</td></tr>
+<tr><td>/ʊ/</td><td>foot, could, pull</td><td>/ʃ/ /ʒ/</td><td>shop, sugar, machine · pleasure, usual, vision</td></tr>
+<tr><td>/uː/</td><td>do, shoe, through</td><td>/h/</td><td>hear, hotel</td></tr>
+<tr><td>/ʌ/</td><td>sun, enough, wonder</td><td>/m/ /n/ /ŋ/</td><td>make · name, now, know · bring</td></tr>
+<tr><td>/ɜː/</td><td>turn, bird, work</td><td>/l/ /r/</td><td>look, while · road</td></tr>
+<tr><td>/ə/</td><td>arrive, father, colour</td><td>/j/ /w/</td><td>young · wear</td></tr>
+<tr><td>/eɪ/ /aɪ/ /ɔɪ/</td><td>name, late, aim · my, idea, time · boy, noise</td><td></td><td></td></tr>
+<tr><td>/aʊ/</td><td>out, cow</td><td></td><td></td></tr>
+<tr><td>/ɪə/ /eə/ /ʊə/</td><td>hear, beer · pair, where, bear · pure, fewer</td><td></td><td></td></tr>
+</tbody></table></div>
+
+<h3>Irregular Verbs (from the book, pp.170–171)</h3>
+<div class="grid3">
+  <div class="card"><h3>A — All forms the same</h3><div class="fulltext" id="irrA"></div></div>
+  <div class="card"><h3>B — Two different forms</h3><div class="fulltext" id="irrB"></div></div>
+  <div class="card"><h3>C — Three different forms</h3><div class="fulltext" id="irrC"></div></div>
+</div>
+<p class="sub">Tip from the book: when you learn a new irregular verb, add it to one of these groups.</p>
+
+<h3>How to Learn Vocabulary (book, p.172)</h3>
+<div class="card">
+<ul class="points">
+<li><b>Repeat:</b> study each unit carefully, do all the exercises and check your answers. Repeat the unit after a month, and again after three months — repeating work is very important.</li>
+<li><b>Keep a vocabulary notebook:</b> students who regularly make notes in a separate notebook often do better in tests than students who do not.</li>
+<li><b>Record the situation, not just the word:</b> write the phrase, who said/wrote it, the situation, and what it means. Example patterns: <i>ready</i> = have your ticket in your hand (at a theatre door); <i>else</i> = more / in addition (in a restaurant); <i>rush hour</i> = busy travel times to sound natural at the right moment.</li>
+<li><b>Use diagrams and charts:</b> word bubbles for words with several meanings/uses (e.g. <i>play</i> as verb and noun), and verb+noun charts grouping collocations — <i>take</i> a taxi / a message / violin lessons / a cold / a ball; <i>make</i> dinner / a mistake / an appointment; <i>do</i> my homework / a favour / my best; <i>play</i> football, tennis… / the guitar…</li>
+<li><b>Stick labels</b> on objects at home (Unit 11 tip) and make your <b>own example sentences</b> (the “Over to you” tasks in every unit).</li>
+</ul>
+</div>
+
 <h2 class="section" id="cheatsheet">⚡ 5. Tenses Cheat Sheet — One-Page Summary</h2>
 <div class="cheat">
   <h3>Core Formulas</h3>
