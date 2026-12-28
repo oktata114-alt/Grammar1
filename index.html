@@ -675,8 +675,9 @@ function getViuIds(){return [...doneViu];}
 function applyProgressData(p){
   (p.answered||[]).forEach(id=>answered.add(id));
   (p.done||[]).forEach(n=>doneUnits.add(Number(n)));
+  (p.viu||[]).forEach(n=>doneViu.add(Number(n))); saveViu();
   const ps=parseInt(p.score||0); if(ps>score)score=ps;
-  save(); updateScore(); updateProgress(); renderUnits(); renderPractice(); renderDiag();
+  save(); updateScore(); updateProgress(); renderUnits(); renderPractice(); renderDiag(); if(typeof renderViu==="function")renderViu(); updateViuProgress();
   const el=document.querySelector('.unit'); if(el)el.classList.add('open');
 }
 function exportProgress(){
