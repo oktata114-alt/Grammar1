@@ -599,7 +599,7 @@ function renderViu(){
   c.innerHTML=html||"<p class=\"sub\">No units match your search.</p>";
 }
 function toggleViuDone(n){doneViu.has(n)?doneViu.delete(n):doneViu.add(n);saveViu();updateViuProgress();renderViu();const el=document.querySelector(`.viu-unit[data-vn="${n}"]`);if(el)el.classList.add("open");scheduleGhSyncViaViu();}
-function scheduleGhSyncViaViu(){ /* viu progress is separate; gist sync covers grammar progress only */ }
+function scheduleGhSyncViaViu(){ if(typeof scheduleGhSync==="function")scheduleGhSync(); }
 function renderIrr(){
   const a=document.getElementById("irrA"),b=document.getElementById("irrB"),cc=document.getElementById("irrC");
   if(a)a.innerHTML=irrA.join("<br>");
